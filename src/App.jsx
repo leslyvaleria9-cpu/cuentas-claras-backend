@@ -1,0 +1,194 @@
+import { useState, useEffect, useCallback } from 'react';
+import Header from './components/Header';
+import FeeConfig from './components/FeeConfig';
+import FinancialSummary from './components/FinancialSummary';
+import PersonalProgress from './components/PersonalProgress';
+import ParticipantForm from './components/ParticipantForm';
+import ParticipantTable from './components/ParticipantTable';
+import Modal from './components/Modal';
+import './styles/themes.css';
+import './App.css';
+
+const API = 'https://all-bees-double.loca.lt/api/project';
+
+function loadLocal(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v !== null ? JSON.parse(v) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function App() {
+  const [theme, setTheme] = useState(() => loadLocal('cc_theme', 'purple'));
+  const [role, setRole] = useState(() => loadLocal('cc_role', 'user'));
+  const [totalGoal, setTotalGoal] = useState(50000);
+  const [participants, setParticipants] = useState([]);
+  const [modal, setModal] = useState(null);
+  const [loading, setLoading] = useState(true);
+  // Función para proteger el switch de Admin
+  const handleRoleChange = (newRole) => {
+    if (newRole === 'admin') {
+      // Abre una pequeña ventana flotante en el navegador pidiendo la clave
+      const password = prompt('Introduce la contraseña de Administrador:');
+      
+      if (password === 'admin123') { // 🔑 ¡Aquí puedes cambiar "admin123" por la clave que tú quieras!
+        setRole('admin');
+      } else {
+        alert('Contraseña incorrecta ❌ Acceso denegado.');
+      }
+    } else {
+      // Si apagan el switch, los volvemos "user" sin pedir contraseña
+      setRole('user');
+    }
+  };
+
+  // 1. DETECTAR EL GRUPO DESDE LA BARRA DE DIRECCIONES
+  // Si entras a http://localhost:5173/?grupo=grupo-b cargará el b. Si no pones nada, cargará el a.
+  const queryParams = new URLSearchParams(window.location.search);
+  const grupoCodigo = queryParams.get('grupo') || 'grupo-a';
+
+  // Cargar proyecto del backend usando el código del grupo
+  const fetchProject = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API}/${grupoCodigo}`);
+      const data = await res.json();
+      setTotalGoal(data.totalGoal);
+      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+    } catch (err) {
+      console.error('Error al cargar proyecto:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [grupoCodigo]); // Se vuelve a crear la función si cambia el grupo en la URL
+
+  useEffect(() => { 
+    fetchProject(); 
+  }, [fetchProject]);
+
+  // Tema y rol siguen en localStorage (son preferencias UI)
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('cc_theme', JSON.stringify(theme));
+  }, [theme]);
+  useEffect(() => { localStorage.setItem('cc_role', JSON.stringify(role)); }, [role]);
+
+  // Guardar meta total en backend
+  const handleGoalChange = async (newGoal) => {
+    setTotalGoal(newGoal);
+    try {
+      await fetch(`${API}/${grupoCodigo}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ totalGoal: newGoal }),
+      });
+    } catch (err) {
+      console.error('Error al guardar meta:', err);
+    }
+  };
+
+  // Agregar participante
+  const addParticipant = async (name, amountPaid) => {
+    try {
+      const res = await fetch(`${API}/${grupoCodigo}/participants`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, amountPaid }),
+      });
+      const data = await res.json();
+      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+    } catch (err) {
+      console.error('Error al agregar participante:', err);
+    }
+  };
+
+  // Borrar participante
+  const deleteParticipant = async (id) => {
+    try {
+      const res = await fetch(`${API}/${grupoCodigo}/participants/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+    } catch (err) {
+      console.error('Error al borrar participante:', err);
+    }
+  };
+
+  // Editar / Registrar pago
+  const openEdit = (p) => setModal({ type: 'edit', participant: { ...p } });
+  const openPay = (p) => setModal({ type: 'pay', participant: { ...p } });
+
+  const handleModalSave = async (updated) => {
+    try {
+      const currentParticipant = participants.find(p => p.id === updated.id);
+      const currentAmount = currentParticipant ? currentParticipant.amountPaid : 0;
+
+      let finalAmount = updated.amountPaid;
+      if (modal?.type === 'pay') {
+        finalAmount = Number(currentAmount) + Number(updated.amountPaid);
+      }
+
+      const res = await fetch(`${API}/${grupoCodigo}/participants/${updated.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: updated.name, amountPaid: finalAmount }),
+      });
+      const data = await res.json();
+      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+    } catch (err) {
+      console.error('Error al guardar participante:', err);
+    }
+    setModal(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="app-container" style={{ textAlign: 'center', paddingTop: '120px', color: 'var(--text-muted)' }}>
+        <div style={{ fontSize: 40, marginBottom: 12 }}>⏳</div>
+        <div>Conectando con el servidor...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-container">
+      <Header
+        theme={theme}
+        onThemeChange={setTheme}
+        role={role}
+        onRoleChange={handleRoleChange}
+      />
+      <FeeConfig
+        totalGoal={totalGoal}
+        onGoalChange={handleGoalChange}
+        role={role}
+      />
+      <FinancialSummary totalGoal={totalGoal} participants={participants} />
+      <PersonalProgress totalGoal={totalGoal} participants={participants} />
+      {role === 'admin' && (
+        <ParticipantForm onAdd={addParticipant} />
+      )}
+      <ParticipantTable
+        participants={participants}
+        totalGoal={totalGoal}
+        role={role}
+        onEdit={openEdit}
+        onDelete={deleteParticipant}
+        onPay={openPay}
+      />
+      {modal && (
+        <Modal
+          type={modal.type}
+          participant={modal.participant}
+          totalGoal={totalGoal}
+          participantCount={participants.length}
+          onClose={() => setModal(null)}
+          onSave={handleModalSave}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

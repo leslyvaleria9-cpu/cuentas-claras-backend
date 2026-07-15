@@ -1,0 +1,147 @@
+/* ═══════════════════════════════════════════
+   TEMA MORADO — Violetas y lilas
+   ═══════════════════════════════════════════ */
+[data-theme="purple"] {
+  --primary: #8b5cf6;
+  --primary-light: #d9c2ff;
+  --primary-dark: #6d28d9;
+  --primary-bg: #f5f0ff;
+  --primary-surface: #ede9fe;
+  --accent: #a78bfa;
+  --accent-glow: rgba(139, 92, 246, 0.4);
+  --text: #3b1f6e;
+  --text-secondary: #6b5b8a;
+  --text-muted: #9585ad;
+  --bg: #faf8ff;
+  --bg-card: #ffffff;
+  --border: #e4d9f5;
+  --border-light: #f0ebf8;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --pending: #f59e0b;
+  --partial: #3b82f6;
+  --paid: #22c55e;
+  --shadow: 0 4px 24px rgba(139, 92, 246, 0.12);
+  --shadow-lg: 0 8px 40px rgba(139, 92, 246, 0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --coin-glow: 0 0 20px rgba(139, 92, 246, 0.5), 0 0 40px rgba(139, 92, 246, 0.2);
+  --progress-bg: #e4d9f5;
+  --progress-fill: linear-gradient(90deg, #8b5cf6, #d9c2ff);
+  --table-header-bg: #f5f0ff;
+  --table-row-hover: #f8f5ff;
+  --modal-overlay: rgba(59, 31, 110, 0.4);
+}
+
+/* ═══════════════════════════════════════════
+   TEMA EJECUTIVO — Grises, azul oscuro, dorado
+   ═══════════════════════════════════════════ */
+[data-theme="executive"] {
+  --primary: #1f2937;
+  --primary-light: #374151;
+  --primary-dark: #111827;
+  --primary-bg: #f9fafb;
+  --primary-surface: #f3f4f6;
+  --accent: #d4af37;
+  --accent-glow: rgba(212, 175, 55, 0.3);
+  --text: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --bg: #f3f4f6;
+  --bg-card: #ffffff;
+  --border: #d1d5db;
+  --border-light: #e5e7eb;
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --pending: #d97706;
+  --partial: #2563eb;
+  --paid: #059669;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.12);
+  --radius: 4px;
+  --radius-sm: 3px;
+  --radius-xs: 2px;
+  --coin-glow: 0 0 15px rgba(212, 175, 55, 0.4), 0 0 30px rgba(212, 175, 55, 0.15);
+  --progress-bg: #e5e7eb;
+  --progress-fill: linear-gradient(90deg, #1f2937, #d4af37);
+  --table-header-bg: #1f2937;
+  --table-row-hover: #f9fafb;
+  --modal-overlay: rgba(0, 0, 0, 0.5);
+}
+
+/* ═══════════════════════════════════════════
+   TEMA MINIMALISTA CLARO — Blanco, gris, azul celeste
+   ═══════════════════════════════════════════ */
+[data-theme="minimalist"] {
+  --primary: #3b82f6;
+  --primary-light: #93c5fd;
+  --primary-dark: #1d4ed8;
+  --primary-bg: #f8fafc;
+  --primary-surface: #f1f5f9;
+  --accent: #60a5fa;
+  --accent-glow: rgba(59, 130, 246, 0.2);
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --bg: #ffffff;
+  --bg-card: #ffffff;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+  --pending: #eab308;
+  --partial: #3b82f6;
+  --paid: #22c55e;
+  --shadow: none;
+  --shadow-lg: none;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-xs: 2px;
+  --coin-glow: 0 0 10px rgba(59, 130, 246, 0.15);
+  --progress-bg: #e2e8f0;
+  --progress-fill: linear-gradient(90deg, #3b82f6, #93c5fd);
+  --table-header-bg: #f8fafc;
+  --table-row-hover: #f8fafc;
+  --modal-overlay: rgba(0, 0, 0, 0.3);
+}
+
+/* ═══════════════════════════════════════════
+   TEMA OSCURO — Negro, gris oscuro, verde
+   ═══════════════════════════════════════════ */
+[data-theme="dark"] {
+  --primary: #10b981;
+  --primary-light: #34d399;
+  --primary-dark: #059669;
+  --primary-bg: #1f2937;
+  --primary-surface: #111827;
+  --accent: #10b981;
+  --accent-glow: rgba(16, 185, 129, 0.4);
+  --text: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --bg: #111827;
+  --bg-card: #1f2937;
+  --border: #374151;
+  --border-light: #2d3748;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --pending: #f59e0b;
+  --partial: #3b82f6;
+  --paid: #10b981;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --coin-glow: 0 0 20px rgba(16, 185, 129, 0.5), 0 0 40px rgba(16, 185, 129, 0.2);
+  --progress-bg: #374151;
+  --progress-fill: linear-gradient(90deg, #10b981, #34d399);
+  --table-header-bg: #111827;
+  --table-row-hover: #253042;
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+}
