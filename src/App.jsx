@@ -10,8 +10,8 @@ import './styles/themes.css';
 import './App.css';
 
 
-//  Por tu nueva URL de Render:
-const API = import.meta.env.VITE_API_URL;
+// ✅ URL directa de Render (sin depender de variables de entorno)
+const API = 'https://cuentas-claras-backend-f4n2.onrender.com/api/project';
 function loadLocal(key, fallback) {
   try {
     const v = localStorage.getItem(key);
