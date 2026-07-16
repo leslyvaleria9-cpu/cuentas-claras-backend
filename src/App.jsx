@@ -9,8 +9,9 @@ import Modal from './components/Modal';
 import './styles/themes.css';
 import './App.css';
 
-const API = 'https://all-bees-double.loca.lt/api/project';
 
+//  Por tu nueva URL de Render:
+const API = 'http://https://cuentas-claras-backend-f4n2.onrender.com/api/project';
 function loadLocal(key, fallback) {
   try {
     const v = localStorage.getItem(key);
