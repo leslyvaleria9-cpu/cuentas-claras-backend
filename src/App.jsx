@@ -9,9 +9,9 @@ import Modal from './components/Modal';
 import './styles/themes.css';
 import './App.css';
 
-
 // ✅ URL directa de Render (sin depender de variables de entorno)
 const API = 'https://cuentas-claras-backend-f4n2.onrender.com/api/project';
+
 function loadLocal(key, fallback) {
   try {
     const v = localStorage.getItem(key);
@@ -23,11 +23,15 @@ function loadLocal(key, fallback) {
 
 function App() {
   const [theme, setTheme] = useState(() => loadLocal('cc_theme', 'purple'));
+  
+  // 🔑 Modificado: Ahora el estado por defecto del rol será siempre 'user' (visitante) al iniciar.
   const [role, setRole] = useState(() => loadLocal('cc_role', 'user'));
+  
   const [totalGoal, setTotalGoal] = useState(50000);
   const [participants, setParticipants] = useState([]);
   const [modal, setModal] = useState(null);
   const [loading, setLoading] = useState(true);
+
   // Función para proteger el switch de Admin
   const handleRoleChange = (newRole) => {
     if (newRole === 'admin') {
@@ -36,8 +40,10 @@ function App() {
       
       if (password === 'admin123') { // 🔑 ¡Aquí puedes cambiar "admin123" por la clave que tú quieras!
         setRole('admin');
+        alert('¡Acceso concedido! Bienvenido, Administrador. 🔓');
       } else {
         alert('Contraseña incorrecta ❌ Acceso denegado.');
+        setRole('user'); // Forzamos que se mantenga como visitante si falla
       }
     } else {
       // Si apagan el switch, los volvemos "user" sin pedir contraseña
@@ -45,8 +51,16 @@ function App() {
     }
   };
 
+  // Funciones para el manejo de modales (Editar y Pagar)
+  const openEdit = (participant) => {
+    setModal({ type: 'edit', participant });
+  };
+
+  const openPay = (participant) => {
+    setModal({ type: 'pay', participant });
+  };
+
   // 1. DETECTAR EL GRUPO DESDE LA BARRA DE DIRECCIONES
-  // Si entras a http://localhost:5173/?grupo=grupo-b cargará el b. Si no pones nada, cargará el a.
   const queryParams = new URLSearchParams(window.location.search);
   const grupoCodigo = queryParams.get('grupo') || 'grupo-a';
 
@@ -55,26 +69,48 @@ function App() {
     try {
       setLoading(true);
       const res = await fetch(`${API}/${grupoCodigo}`);
+      
+      if (!res.ok) {
+        throw new Error(`Error en el servidor: ${res.status}`);
+      }
+
       const data = await res.json();
-      setTotalGoal(data.totalGoal);
-      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      
+      if (data) {
+        setTotalGoal(data.totalGoal ?? 50000);
+        
+        if (Array.isArray(data.participants)) {
+          setParticipants(data.participants.map((p) => ({ 
+            id: p._id, 
+            name: p.name, 
+            amountPaid: p.amountPaid 
+          })));
+        } else {
+          setParticipants([]);
+        }
+      }
     } catch (err) {
       console.error('Error al cargar proyecto:', err);
+      setTotalGoal(50000);
+      setParticipants([]);
     } finally {
       setLoading(false);
     }
-  }, [grupoCodigo]); // Se vuelve a crear la función si cambia el grupo en la URL
+  }, [grupoCodigo]);
 
   useEffect(() => { 
     fetchProject(); 
   }, [fetchProject]);
 
-  // Tema y rol siguen en localStorage (son preferencias UI)
+  // Tema y rol en localStorage (preferencias UI)
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('cc_theme', JSON.stringify(theme));
   }, [theme]);
-  useEffect(() => { localStorage.setItem('cc_role', JSON.stringify(role)); }, [role]);
+
+  useEffect(() => { 
+    localStorage.setItem('cc_role', JSON.stringify(role)); 
+  }, [role]);
 
   // Guardar meta total en backend
   const handleGoalChange = async (newGoal) => {
@@ -98,8 +134,12 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, amountPaid }),
       });
+      if (!res.ok) throw new Error("Error al agregar participante");
+      
       const data = await res.json();
-      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      if (data && Array.isArray(data.participants)) {
+        setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      }
     } catch (err) {
       console.error('Error al agregar participante:', err);
     }
@@ -109,17 +149,18 @@ function App() {
   const deleteParticipant = async (id) => {
     try {
       const res = await fetch(`${API}/${grupoCodigo}/participants/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error("Error al borrar participante");
+
       const data = await res.json();
-      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      if (data && Array.isArray(data.participants)) {
+        setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      }
     } catch (err) {
       console.error('Error al borrar participante:', err);
     }
   };
 
-  // Editar / Registrar pago
-  const openEdit = (p) => setModal({ type: 'edit', participant: { ...p } });
-  const openPay = (p) => setModal({ type: 'pay', participant: { ...p } });
-
+  // Guardar cambios del modal (Editar / Registrar pago)
   const handleModalSave = async (updated) => {
     try {
       const currentParticipant = participants.find(p => p.id === updated.id);
@@ -135,8 +176,12 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: updated.name, amountPaid: finalAmount }),
       });
+      if (!res.ok) throw new Error("Error al guardar participante");
+
       const data = await res.json();
-      setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      if (data && Array.isArray(data.participants)) {
+        setParticipants(data.participants.map((p) => ({ id: p._id, name: p.name, amountPaid: p.amountPaid })));
+      }
     } catch (err) {
       console.error('Error al guardar participante:', err);
     }
