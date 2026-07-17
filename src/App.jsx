@@ -24,9 +24,8 @@ function loadLocal(key, fallback) {
 function App() {
   const [theme, setTheme] = useState(() => loadLocal('cc_theme', 'purple'));
   
-  // 🔑 Modificado: Ahora el estado por defecto del rol será siempre 'user' (visitante) al iniciar.
-  const [role, setRole] = useState(() => loadLocal('cc_role', 'user'));
-  
+ // 🔑 Modificado: Al iniciar la app, forzamos que el rol sea 'user' para limpiar sesiones viejas.
+  const [role, setRole] = useState('user');
   const [totalGoal, setTotalGoal] = useState(50000);
   const [participants, setParticipants] = useState([]);
   const [modal, setModal] = useState(null);
