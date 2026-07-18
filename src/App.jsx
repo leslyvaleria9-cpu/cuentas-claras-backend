@@ -24,7 +24,7 @@ function loadLocal(key, fallback) {
 function App() {
   const [theme, setTheme] = useState(() => loadLocal('cc_theme', 'purple'));
   
- // 🔑 Modificado: Al iniciar la app, forzamos que el rol sea 'user' para limpiar sesiones viejas.
+  // 🔑 Modificado: Al iniciar la app, forzamos que el rol sea 'user' para limpiar sesiones viejas.
   const [role, setRole] = useState('user');
   const [totalGoal, setTotalGoal] = useState(50000);
   const [participants, setParticipants] = useState([]);
@@ -232,6 +232,38 @@ function App() {
           onSave={handleModalSave}
         />
       )}
+
+      {/* ⚠️ Botón flotante para reportar problemas por WhatsApp */}
+      <a 
+        href={`https://wa.me/TU_NUMERO_AQUI?text=${encodeURIComponent(
+          `⚠️ *REPORTE DE PROBLEMA - CUENTAS CLARAS*\n\n` +
+          `• *Grupo:* ${grupoCodigo}\n` +
+          `• *Rol actual:* ${role}\n` +
+          `• *Navegador:* ${navigator.userAgent.slice(0, 60)}...\n\n` +
+          `*Descripción del problema:* (Por favor, escribe aquí abajo qué falló o qué error viste)\n- `
+        )}`} 
+        target="_blank" 
+        rel="noopener noreferrer"
+        style={{
+          position: 'fixed',
+          bottom: '20px',
+          right: '20px',
+          backgroundColor: '#d9534f', // Color rojo de alerta/error
+          color: 'white',
+          padding: '12px 18px',
+          borderRadius: '50px',
+          textDecoration: 'none',
+          boxShadow: '0px 4px 10px rgba(0,0,0,0.2)',
+          fontSize: '14px',
+          fontWeight: 'bold',
+          zIndex: 1000,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px'
+        }}
+      >
+        ⚠️ Reportar un problema
+      </a>
     </div>
   );
 }
