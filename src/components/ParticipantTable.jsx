@@ -33,70 +33,73 @@ export default function ParticipantTable({ participants, totalGoal, role, onEdit
           <div className="empty-state-text">No hay participantes registrados</div>
         </div>
       ) : (
-        <table className="participant-table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Monto Pagado</th>
-              <th>Progreso</th>
-              <th>Estado</th>
-              {role === 'admin' && <th>Acciones</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {participants.map((p) => {
-              // Calculamos el progreso usando la cuota individual fija de 15.000
-              const pct = quotaPerPerson > 0 ? Math.min(100, (p.amountPaid / quotaPerPerson) * 100) : 0;
-              const status = getStatus(p.amountPaid, quotaPerPerson);
-              
-              return (
-                <tr key={p.id}>
-                  <td><span className="p-name">{p.name}</span></td>
-                  <td><span className="p-amount">{fmt(p.amountPaid)}</span></td>
-                  <td className="p-progress-cell">
-                    <div className="p-mini-bar-track">
-                      <div
-                        className={`p-mini-bar-fill ${status}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="p-pct">{pct.toFixed(0)}%</span>
-                  </td>
-                  <td>
-                    <span className={`p-status ${status}`}>{getStatusLabel(status)}</span>
-                  </td>
-                  {role === 'admin' && (
-                    <td>
-                      <div className="actions-cell">
-                        <button
-                          className="btn-icon"
-                          onClick={() => onPay(p)}
-                          title="Registrar pago"
-                        >
-                          💵
-                        </button>
-                        <button
-                          className="btn-icon"
-                          onClick={() => onEdit(p)}
-                          title="Editar"
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          className="btn-icon danger"
-                          onClick={() => onDelete(p.id)}
-                          title="Borrar"
-                        >
-                          🗑️
-                        </button>
+        /* 📱 SOLUCIÓN RESPONSIVE: Agregamos este contenedor envolvente */
+        <div className="table-responsive" style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <table className="participant-table" style={{ minWidth: '600px', width: '100%' }}>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Monto Pagado</th>
+                <th>Progreso</th>
+                <th>Estado</th>
+                {role === 'admin' && <th>Acciones</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {participants.map((p) => {
+                // Calculamos el progreso usando la cuota individual fija de 15.000
+                const pct = quotaPerPerson > 0 ? Math.min(100, (p.amountPaid / quotaPerPerson) * 100) : 0;
+                const status = getStatus(p.amountPaid, quotaPerPerson);
+                
+                return (
+                  <tr key={p.id}>
+                    <td><span className="p-name">{p.name}</span></td>
+                    <td><span className="p-amount">{fmt(p.amountPaid)}</span></td>
+                    <td className="p-progress-cell">
+                      <div className="p-mini-bar-track">
+                        <div
+                          className={`p-mini-bar-fill ${status}`}
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
+                      <span className="p-pct">{pct.toFixed(0)}%</span>
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td>
+                      <span className={`p-status ${status}`}>{getStatusLabel(status)}</span>
+                    </td>
+                    {role === 'admin' && (
+                      <td>
+                        <div className="actions-cell">
+                          <button
+                            className="btn-icon"
+                            onClick={() => onPay(p)}
+                            title="Registrar pago"
+                          >
+                            💵
+                          </button>
+                          <button
+                            className="btn-icon"
+                            onClick={() => onEdit(p)}
+                            title="Editar"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            className="btn-icon danger"
+                            onClick={() => onDelete(p.id)}
+                            title="Borrar"
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
